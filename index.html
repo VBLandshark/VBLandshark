@@ -594,6 +594,7 @@ window.addEventListener("error", function (e) {
     </section>
     <section class="panel wide" id="hourly"><h2>Hour by hour · daylight</h2><p class="loading">Loading…</p></section>
     <section class="panel wide" id="clouds"><h2>Clouds overhead</h2><p class="loading">Loading…</p></section>
+    <section class="panel wide" id="sunangle"><h2>Sun angle</h2><p class="loading">Loading…</p></section>
   </div>
 
   </div>
@@ -1122,6 +1123,88 @@ function renderClouds() {
       </div>
     </div>`;
 }
+
+// ---- Sun angle: the sun's path across the sky today (looking south), with the longest and shortest days for reference ----
+const D2R = Math.PI / 180;
+// Sun position for a moment at a place (approximate ephemeris, good to a fraction of a degree): elevation and compass azimuth in degrees.
+function sunPos(t, lat = LAT, lon = LON) {
+  const d = t / 864e5 + 2440587.5 - 2451545;
+  const g = (357.529 + .98560028 * d) * D2R, q = 280.459 + .98564736 * d;
+  const L = (q + 1.915 * Math.sin(g) + .02 * Math.sin(2 * g)) * D2R, e = (23.439 - 3.6e-7 * d) * D2R;
+  const ra = Math.atan2(Math.cos(e) * Math.sin(L), Math.cos(L)), dec = Math.asin(Math.sin(e) * Math.sin(L));
+  const ha = ((18.697374558 + 24.06570982441908 * d) * 15 + lon) * D2R - ra;
+  return sunAt(dec, ha, lat);
+}
+function sunAt(dec, ha, lat = LAT) {
+  const f = lat * D2R;
+  const el = Math.asin(Math.sin(f) * Math.sin(dec) + Math.cos(f) * Math.cos(dec) * Math.cos(ha)) / D2R;
+  const az = (Math.atan2(Math.sin(ha), Math.cos(ha) * Math.sin(f) - Math.tan(dec) * Math.cos(f)) / D2R + 540) % 360;
+  return {el, az, dec};
+}
+function renderSunAngle() {
+  const el = $("sunangle");
+  if (!el) return;
+  const now = Date.now(), sun = sunPos(now);
+  const day0 = new Date(); day0.setHours(0, 0, 0, 0);
+  // Today's path, every 2 minutes
+  const pts = [];
+  for (let m = 0; m <= 1440; m += 2) { const t = day0.getTime() + m * 6e4; pts.push({t, ...sunPos(t)}); }
+  const top = pts.reduce((a, b) => b.el > a.el ? b : a);
+  let rise = null, set = null;
+  for (let i = 1; i < pts.length; i++) {
+    if (pts[i - 1].el < -.833 && pts[i].el >= -.833 && !rise) rise = pts[i].t;
+    if (pts[i - 1].el >= -.833 && pts[i].el < -.833) set = pts[i].t;
+  }
+  // Next sunrise from now (tomorrow's once today's has passed)
+  let next = null;
+  for (let m = 2; m <= 2880 && !next; m += 2) { const t = now + m * 6e4; if (sunPos(t - 12e4).el < -.833 && sunPos(t).el >= -.833) next = t; }
+  const W = 360, H = 220, G = 192, TOP = 14, AZ0 = 45, AZ1 = 315, X0 = 34, X1 = W - 12, EMAX = 90;
+  const X = az => X0 + (az - AZ0) / (AZ1 - AZ0) * (X1 - X0);
+  const Y = e => G - Math.max(e, -4) / EMAX * (G - TOP);
+  const line = arr => arr.filter(p => p.el > -3).map((p, i) => `${i ? "L" : "M"}${X(p.az).toFixed(1)},${Y(p.el).toFixed(1)}`).join("");
+  const refPath = decDeg => { const a = []; for (let h = -180; h <= 180; h += 2) a.push(sunAt(decDeg * D2R, h * D2R)); return a; };
+  const peak = decDeg => 90 - Math.abs(LAT - decDeg);
+  const hiE = peak(23.44), loE = peak(-23.44);
+  let g = "";
+  [30, 60].forEach(a => g += `<line class="cl-line" x1="${X0}" x2="${X1}" y1="${Y(a)}" y2="${Y(a)}"/>`);
+  [30, 60, 90].forEach(a => g += `<text class="cl-axis" x="${X0 - 6}" y="${Y(a) + 3}" text-anchor="end">${a}°</text>`);
+  // Reference paths: longest day (highest sun) and shortest day (lowest sun)
+  g += `<path d="${line(refPath(23.44))}" fill="none" stroke="#ffe7a3" stroke-width="1.4" stroke-dasharray="4 4" opacity=".85"/>`;
+  g += `<path d="${line(refPath(-23.44))}" fill="none" stroke="#ffe7a3" stroke-width="1.4" stroke-dasharray="4 4" opacity=".85"/>`;
+  g += `<text class="cl-band" x="${X(180)}" y="${Y(hiE) - 6}" text-anchor="middle">HIGHEST · JUN 21 · ${Math.round(hiE)}°</text>`;
+  g += `<text class="cl-band" x="${X(180)}" y="${Y(loE) + 30}" text-anchor="middle">LOWEST · DEC 21 · ${Math.round(loE)}°</text>`;
+  // Today's path and the sun now
+  g += `<path d="${line(pts)}" fill="none" stroke="#ffd866" stroke-width="2.6" stroke-linecap="round"/>`;
+  if (sun.el > -.833) {
+    const sx = X(sun.az), sy = Y(sun.el);
+    g += `<circle cx="${sx}" cy="${sy}" r="13" fill="#ffd866" opacity=".25"/><circle cx="${sx}" cy="${sy}" r="8" fill="#ffd866"/>`
+      + `<text class="cl-axis" style="font-size:11px" x="${sx + (sun.az > 250 ? -14 : 14)}" y="${sy - 10}" text-anchor="${sun.az > 250 ? "end" : "start"}">${Math.round(Math.max(sun.el, 0))}°</text>`;
+  }
+  const sky = sun.el > 0 ? ["#4f8fc7", "#a9d0ee"] : sun.el > -6 ? ["#2a3f66", "#e0a070"] : ["#0a1626", "#22385a"];
+  const dirs = [[90, "E"], [135, "SE"], [180, "S"], [225, "SW"], [270, "W"]];
+  const svg = `<svg class="cl-sky" viewBox="0 0 ${W} ${H}" role="img" aria-label="The sun's path across the sky today, looking south from Virginia Beach, with the highest and lowest paths of the year">
+    <defs><linearGradient id="sunsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/></linearGradient>
+    <clipPath id="sunclip"><rect width="${W}" height="${G}"/></clipPath></defs>
+    <rect width="${W}" height="${H}" fill="url(#sunsky)"/>
+    <g clip-path="url(#sunclip)">${g}</g>
+    <rect x="0" y="${G}" width="${X(150)}" height="${H - G}" fill="#2d6f86"/><rect x="${X(150)}" y="${G}" width="${W - X(150)}" height="${H - G}" fill="#d9c79a"/>
+    ${dirs.map(([a, l]) => `<line x1="${X(a)}" x2="${X(a)}" y1="${G}" y2="${G + 4}" stroke="rgba(255,255,255,.7)"/><text class="cl-axis" x="${X(a)}" y="${G + 15}" text-anchor="middle">${l}</text>`).join("")}
+  </svg>`;
+  const shadow = sun.el > 3 ? 1 / Math.tan(sun.el * D2R) : null;
+  const rows = [
+    ["Now", sun.el > -.833 ? `${Math.round(Math.max(sun.el, 0))}° above the horizon<br><span>in the ${compass(sun.az)}${shadow ? ` · shadows about ${shadow < 10 ? shadow.toFixed(1) : Math.round(shadow)}× your height` : " · low on the horizon"}</span>` : `below the horizon<br><span>${next ? `rises ${now < rise ? "at" : "tomorrow at"} ${fmtTime(new Date(next))}` : ""}</span>`],
+    ["Today", `peaks at ${Math.round(top.el)}° at ${fmtTime(new Date(top.t))}<br><span>${rise ? `up ${fmtTime(new Date(rise))}` : ""}${rise && set ? " · " : ""}${set ? `down ${fmtTime(new Date(set))}` : ""}</span>`],
+    ["Year range", `${Math.round(loE)}° to ${Math.round(hiE)}° at midday<br><span>lowest Dec 21, highest Jun 21</span>`],
+  ];
+  el.innerHTML = `<h2>Sun angle</h2>
+    <div class="cl-wrap">${svg}
+      <div>${rows.map(([k, v]) => `<div class="cl-lyr"><b>${k}</b><div>${v}</div></div>`).join("")}
+        <p class="note" style="margin-top:10px">Looking south from the oceanfront: ocean to the left (east), land to the right (west). Solid line = the sun's path today; dashed lines = its highest (Jun 21) and lowest (Dec 21) paths of the year. Calculated, no data feed needed.</p>
+      </div>
+    </div>`;
+}
+renderSunAngle();
+setInterval(renderSunAngle, 60 * 1000);
 
 // Smooth a list of [x, y] points into a curved SVG path (Catmull-Rom → Bézier).
 function smooth(pts, move = true) {
