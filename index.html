@@ -650,7 +650,7 @@ window.addEventListener("error", function (e) {
   <section class="panel">
     <div class="fd-head">
       <h2 style="margin:0">Oceanfront happy hours &amp; daily specials</h2>
-      <span class="fd-date">Info pulled Dec 17, 2026</span>
+      <span class="fd-date">Info pulled Dec 24, 2026</span>
     </div>
     <p class="fd-unpaid">Not paid or sponsored. No restaurant asked to be listed or paid for placement; these are public specials gathered for information only.</p>
     <div id="fd-today"></div>
@@ -664,7 +664,7 @@ window.addEventListener("error", function (e) {
         <div id="fd-days"></div>
       </div>
     </div>
-    <p class="note">Specials change often, especially off-season. Confirm with the restaurant before you go. Sources: each restaurant's own site where available (CP Shuckers, The Shack on 8th, Jumpin' Shrimp, Hunt Room, Rudee's, Catch 31, Chix, Calypso, and Hemingway's via its hotel's dining page), otherwise Visit Virginia Beach's "9 happy hours to try in VA Beach" guide, last updated June 2026 (Big Sam's, The Atlantic on Pacific, Waterman's, Dough Boys; Waterman's hours and holiday-weekend note confirmed on its own specials page; The Atlantic's hours and Wednesday industry night per its own specials page; Big Sam's market-price wings per its own site). Rudee's daily deals run through February 2027 except Dec 21–Jan 3, Jan 15–24 and Feb 13–14. Phone numbers come from the restaurants' own pages or Visit Virginia Beach listings.</p>
+    <p class="note">Specials change often, especially off-season. Confirm with the restaurant before you go. Sources: each restaurant's own site where available (CP Shuckers, The Shack on 8th, Jumpin' Shrimp, Hunt Room, Rudee's, Catch 31, Chix, Calypso, and Hemingway's via its hotel's dining page), otherwise Visit Virginia Beach's "9 happy hours to try in VA Beach" guide, last updated June 2026 (Big Sam's, The Atlantic on Pacific, Waterman's, Dough Boys; Waterman's hours and holiday-weekend note confirmed on its own specials page; The Atlantic's daily 3–6 PM hours and Wednesday industry night confirmed on its own specials page; Big Sam's market-price wings per its own site; Dough Boys' own site lists daytime deals but no prices). Jumpin' Shrimp's happy-hour windows are from its own specials page; its fall &amp; winter deals flyer could not be read. The Shack's Sunday Crush prices were not reposted this week. Rudee's daily deals run through February 2027 except Dec 21–Jan 3, Jan 15–24 and Feb 13–14. Phone numbers come from the restaurants' own pages or Visit Virginia Beach listings.</p>
   </section>
   </div>
 
@@ -2734,18 +2734,18 @@ const compassName = deg => ["north", "north-northeast", "northeast", "east-north
 loadRadar();
 setInterval(loadRadar, 5 * 60 * 1000);
 
-// ---- Food & drink: oceanfront happy hours and daily specials (pulled Dec 17, 2026) ----
+// ---- Food & drink: oceanfront happy hours and daily specials (pulled Dec 24, 2026) ----
 // days: 0 = Sunday … 6 = Saturday
 const HAPPY_HOURS = [
   {name:"CP Shuckers", phone:"(757) 425-8676", where:"Oceanfront", days:[1,2,3,4,5], when:"Mon–Fri 3–7 PM", deals:"Drink and food specials (prices not posted)", src:"official"},
-  {name:"Big Sam's Inlet Cafe & Raw Bar", phone:"(757) 428-4858", where:"Rudee Inlet", days:[0,1,2,3,4,5,6], when:"Daily 3–7 PM", deals:"$1.59 oysters · 99¢ clams · wings at market price · ½ lb shrimp $9.99 · domestic beer $3.59 · wells $5.49 or less", src:"guide"},
+  {name:"Big Sam's Inlet Cafe & Raw Bar", phone:"(757) 428-4858", where:"Rudee Inlet", days:[0,1,2,3,4,5,6], when:"Daily 3–7 PM", deals:"$1.59 oysters · 99¢ clams · wings at market price · ½ lb shrimp $9.99 · domestic beer $3.59 · bottles $4.99 · $1 off craft beer · wells $5.49 or less", src:"guide"},
   {name:"The Atlantic on Pacific", phone:"(757) 422-2122", where:"Pacific Ave", days:[0,1,2,3,4,5,6], when:"Daily 3–6 PM", deals:"$1 clams and oysters · wine, beer and cocktails $9 or less", src:"guide"},
-  {name:"Waterman's Surfside Grille", phone:"(757) 428-3644", where:"415 Atlantic Ave", days:[1,2,3,4], when:"Mon–Thu 2–5 PM", deals:"$5 Orange Crush · $5 drafts · $8 seafood plates · may not run on holiday weekends", src:"guide"},
+  {name:"Waterman's Surfside Grille", phone:"(757) 428-3644", where:"415 Atlantic Ave", days:[1,2,3,4], when:"Mon–Thu 2–5 PM", deals:"$5 Orange Crush ($6 Crush of the Week) · $5 drafts · $8 seafood plates · may not run on holiday weekends", src:"guide"},
   {name:"Dough Boys Pizza", phone:"24th: (757) 425-7108 · 33rd: (757) 747-2511", where:"24th & 33rd on Atlantic", days:[1,2,3,4,5], when:"Mon–Fri 4–5:30 PM", deals:"$5 drafts, wine and wells · $5 fries or mac 'n' cheese bites", src:"guide"},
   {name:"Hunt Room (Cavalier Hotel)", phone:"(757) 333-6727", where:"4200 Atlantic Ave", days:[1,2,3,4,5], when:"Mon–Fri 4–6 PM", deals:"$5 drafts and Coastal Cocktails · $6 wine, wells and select specialty cocktails · $7 appetizers", src:"official"},
   {name:"Hemingway's", phone:"Bar: (757) 491-1500 · Restaurant: (757) 419-2544", where:"2101 Atlantic Ave", days:[0,1,2,3,4,5,6], when:"Daily 4–6 PM", deals:"Happy hour menu (prices not posted)", src:"official"},
   {name:"The Shack on 8th", phone:"(757) 319-5146", where:"712 Atlantic Ave", days:[1,2,3,4,5,0], when:"Mon–Fri 4–7 PM · Sun noon–5 PM", deals:"Sun Orange Crushes: $3 until 3 PM, $4 until 4, $5 until 5 · weekday prices not posted", src:"official"},
-  {name:"Jumpin' Shrimp", phone:"(757) 222-6532", where:"1211 Atlantic Ave", days:[0,1,2,3,4,5,6], when:"Daily 7–11 AM", deals:"$5 Bloody Marys and mimosas", src:"official"},
+  {name:"Jumpin' Shrimp", phone:"(757) 222-6532", where:"1211 Atlantic Ave", days:[0,1,2,3,4,5,6], when:"Breakfast 7–11 AM · lunch 11 AM–3 PM · early bird 3–6 PM", deals:"Cocktails, mocktails, craft beer and Virginia wine (prices not posted; separate fall & winter deals flyer)", src:"official"},
   {name:"Rudee's Restaurant & Cabana Bar", phone:"(757) 425-1777", where:"Rudee Inlet", days:[0,1,2,3,4,5,6], when:"Daily 2–7 PM", deals:"At the bars only · drink and appetizer specials (prices not posted)", src:"official"},
   {name:"Catch 31", phone:"(757) 213-3474", where:"3001 Atlantic Ave", days:[0,1,2,3,4,5,6], when:"Daily 3–6 PM", deals:"Bar areas only · $4 domestic beer and house wine · $5 wells and imports · $6 Orange Crushes, margaritas, mojitos and mules · $1 clams · $1.50 oysters and wings", src:"official"},
   {name:"Chix", phone:"(757) 428-2449", where:"701 Atlantic Ave", days:[1,2,3,4], when:"Mon–Thu 3–6 PM", deals:"Prices not posted · may differ on holidays and event weekends", src:"official"},
@@ -2763,7 +2763,7 @@ const DAY_SPECIALS = [
   {days:[0], place:"Rudee's Restaurant & Cabana Bar", what:"$9.99 breakfast sliders at brunch · $15.99 crab cakes from 5 PM (dine-in; paused Dec 21–Jan 3)"},
   {days:[1], place:"Rudee's Restaurant & Cabana Bar", what:"Lunch until 3 PM: $9.99 shrimp po' boy · from 5 PM: $15.99 steamed shrimp or filet Oscar (dine-in; paused Dec 21–Jan 3)"},
   {days:[2], place:"Rudee's Restaurant & Cabana Bar", what:"Lunch until 3 PM: $14.99 lobster or crab roll · from 5 PM: $15.99 whole lobster (price can change) (dine-in; paused Dec 21–Jan 3)"},
-  {days:[3], place:"Rudee's Restaurant & Cabana Bar", what:"Lunch until 3 PM: $9.99 crab cake sandwich · from 5 PM: $15.99 prime rib (dine-in; paused Dec 21–Jan 3)"},
+  {days:[3], place:"Rudee's Restaurant & Cabana Bar", what:"Lunch until 3 PM: $9.99 crab cake sandwich · from 5 PM: $15.99 8 oz prime rib (dine-in; paused Dec 21–Jan 3)"},
   {days:[4], place:"Rudee's Restaurant & Cabana Bar", what:"Lunch until 3 PM: $12.99 sirloin · from 5 PM: $15.99 stuffed flounder (dine-in; paused Dec 21–Jan 3)"},
   {days:[5], place:"Rudee's Restaurant & Cabana Bar", what:"Lunch until 3 PM: $9.99 fish & chips (dine-in; paused Dec 21–Jan 3)"},
   {days:[6], place:"Rudee's Restaurant & Cabana Bar", what:"Lunch until 3 PM: $9.99 blackened tuna sandwich (dine-in; paused Dec 21–Jan 3)"},
